@@ -3,188 +3,277 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jeroen Haegebaert · open-source .NET libraries</title>
-<meta name="description" content="Small, focused open-source .NET libraries: Net.Code.Csv, Net.Code.Graph and Net.Code.ADONet (YaDal).">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23c2410c'/><text x='16' y='22' font-family='monospace' font-size='16' font-weight='700' text-anchor='middle' fill='white'>jh</text></svg>">
+<title>jhgbrt: open-source .NET libraries</title>
+<meta name="description" content="Three small open-source .NET libraries: Net.Code.Graph for graphs, Net.Code.Csv for CSV files and Net.Code.ADONet (yadal) for database access.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%235b3fd9'/><path d='M8 22 15 11 24 20' stroke='white' stroke-width='2.5' fill='none'/><circle cx='8' cy='22' r='3.5' fill='white'/><circle cx='15' cy='11' r='3.5' fill='white'/><circle cx='24' cy='20' r='3.5' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f7f5f0;
-    --surface: #ffffff;
-    --ink: #1c1b19;
-    --muted: #6b675f;
-    --line: #e4e0d6;
-    --accent: #c2410c;
-    --code-bg: #1e1d1b;
-    --code-ink: #e9e5dc;
-    --kw: #f0a56b;
-    --ty: #8fc7b8;
-    --str: #d9c27a;
-    --cm: #8a857a;
-    --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
-    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --bg: #f2f3f7;
+    --ink: #16152b;
+    --muted: #5e5c74;
+    --rule: #dcdbe8;
+    --violet: #5b3fd9;
+    --violet-soft: #e6e1fb;
+    --panel: #1b1932;
+    --panel-ink: #e6e3f5;
+    --panel-dim: #8f8aae;
+    --kw: #b9a6ff;
+    --str: #f2c97d;
+    --ty: #7fd6c2;
+    --sans: "Schibsted Grotesk", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #141312;
-      --surface: #1c1b19;
-      --ink: #ece8df;
-      --muted: #9b968b;
-      --line: #2e2c28;
-      --accent: #f0864a;
-      --code-bg: #0f0e0d;
+      --bg: #131226;
+      --ink: #eceaf7;
+      --muted: #a29fbb;
+      --rule: #2b2947;
+      --violet: #9d88ff;
+      --violet-soft: #2a2450;
+      --panel: #1d1b38;
     }
   }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--ink);
-    font: 17px/1.6 var(--sans);
+    font: 400 18px/1.55 var(--sans);
+    -webkit-font-smoothing: antialiased;
   }
   a { color: inherit; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  a:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
 
-  header { padding: 88px 0 56px; }
-  .handle { font: 600 14px var(--mono); color: var(--accent); letter-spacing: .02em; }
+  /* Hero */
+  header.wrap { padding-top: 112px; padding-bottom: 88px; }
   h1 {
-    font-size: clamp(36px, 6vw, 60px);
-    line-height: 1.05;
-    letter-spacing: -0.025em;
-    margin: 12px 0 20px;
-    font-weight: 750;
+    font-weight: 800;
+    font-size: clamp(44px, 8vw, 104px);
+    line-height: .95;
+    letter-spacing: -0.045em;
+    margin: 0 0 28px;
+    max-width: 14ch;
+    text-wrap: balance;
   }
-  .lede { max-width: 620px; color: var(--muted); font-size: 19px; margin: 0; }
-  .lede strong { color: var(--ink); font-weight: 600; }
+  .lede { max-width: 34em; font-size: 20px; color: var(--muted); margin: 0; }
 
-  .projects {
+  /* Library rows */
+  .lib {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 20px;
-    padding-bottom: 72px;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 56px;
+    padding: 72px 0;
+    border-top: 1px solid var(--rule);
+    align-items: start;
   }
-  .card {
-    display: flex;
-    flex-direction: column;
-    background: var(--surface);
-    border: 1px solid var(--line);
+  .lib h2 {
+    font-weight: 800;
+    font-size: clamp(48px, 6vw, 76px);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    margin: 0 0 20px;
+  }
+  .lib h2 a { text-decoration: none; }
+  .lib h2 a:hover { color: var(--violet); }
+  .lib p { margin: 0 0 24px; max-width: 30em; }
+  .install {
+    display: inline-block;
+    font: 400 14px var(--mono);
+    background: var(--violet-soft);
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-bottom: 28px;
+    user-select: all;
+    font-variant-ligatures: none;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+  .actions a { font-weight: 500; text-decoration-color: var(--rule); text-underline-offset: 4px; }
+  .actions a:hover { text-decoration-color: var(--violet); color: var(--violet); }
+  .actions a.docs {
+    background: var(--violet);
+    color: #fff;
+    text-decoration: none;
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+  }
+  .actions a.docs:hover { filter: brightness(1.1); color: #fff; }
+
+  /* Specimen: the code, then the data it works on */
+  .specimen {
+    background: var(--panel);
+    color: var(--panel-ink);
     border-radius: 14px;
     overflow: hidden;
-    transition: border-color .15s, transform .15s;
   }
-  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
-  .card-body { padding: 24px 24px 18px; flex: 1; }
-  .kicker { font: 500 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
-  .card h2 { margin: 6px 0 10px; font-size: 24px; letter-spacing: -0.01em; }
-  .card h2 a { text-decoration: none; }
-  .card h2 a::after { content: " →"; color: var(--accent); }
-  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
-
-  pre {
+  .specimen pre {
     margin: 0;
-    padding: 18px 24px;
-    background: var(--code-bg);
-    color: var(--code-ink);
-    font: 13px/1.6 var(--mono);
+    padding: 24px 26px;
+    font: 400 13.5px/1.65 var(--mono);
+    font-variant-ligatures: none;
     overflow-x: auto;
   }
-  .k { color: var(--kw); } .t { color: var(--ty); } .s { color: var(--str); } .c { color: var(--cm); }
+  .k { color: var(--kw); } .s { color: var(--str); } .t { color: var(--ty); } .c { color: var(--panel-dim); }
+  .data {
+    border-top: 1px solid #2f2c52;
+    padding: 20px 26px 24px;
+  }
+  .data figcaption { font: 400 12.5px var(--mono); color: var(--panel-dim); margin-bottom: 12px; }
+  .data pre { padding: 0; }
 
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 16px 24px 20px;
-    border-top: 1px solid var(--line);
-  }
-  .links a {
-    font: 500 13px var(--mono);
-    text-decoration: none;
-    padding: 5px 10px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-  }
-  .links a:hover { border-color: var(--accent); color: var(--accent); }
-  .links a.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .links a.primary:hover { filter: brightness(1.08); color: #fff; }
+  /* graph drawing */
+  .data svg { display: block; width: 100%; height: auto; max-height: 220px; }
+  .edge { stroke: #4a4675; stroke-width: 2; fill: none; }
+  .edge.on { stroke: var(--str); stroke-width: 3.5; stroke-dasharray: 400; stroke-dashoffset: 400; animation: draw 1.6s .4s ease-out forwards; }
+  .node { fill: var(--panel); stroke: var(--panel-ink); stroke-width: 2; }
+  .node.on { stroke: var(--str); }
+  .lbl { fill: var(--panel-ink); font: 600 13px var(--mono); }
+  .w { fill: var(--panel-dim); font: 400 12px var(--mono); }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .edge.on { animation: none; stroke-dashoffset: 0; } }
 
-  footer {
-    border-top: 1px solid var(--line);
-    padding: 28px 0 48px;
-    color: var(--muted);
-    font-size: 14px;
+  /* table */
+  table { border-collapse: collapse; font: 400 13px var(--mono); width: 100%; }
+  th { text-align: left; font-weight: 600; color: var(--panel-dim); padding: 0 16px 8px 0; }
+  td { padding: 6px 16px 6px 0; border-top: 1px solid #2f2c52; }
+  tr.hit td { color: var(--str); }
+  td.null { color: var(--panel-dim); font-style: italic; }
+
+  footer { border-top: 1px solid var(--rule); padding: 36px 0 56px; color: var(--muted); }
+  footer a { color: var(--ink); text-underline-offset: 4px; }
+
+  @media (max-width: 860px) {
+    header.wrap { padding-top: 64px; padding-bottom: 48px; }
+    .lib { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 56px 0; }
   }
-  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
-  footer a { text-decoration: none; border-bottom: 1px solid var(--line); }
-  footer a:hover { color: var(--accent); border-color: var(--accent); }
 </style>
 </head>
 <body>
 
 <header class="wrap">
-  <div class="handle">github.com/jhgbrt</div>
-  <h1>Jeroen Haegebaert</h1>
-  <p class="lede">I write <strong>small, focused .NET libraries</strong> that do one job and stay out of the way. Each is open source, on NuGet, and comes with its own documentation site.</p>
+  <h1>Small .NET libraries for graphs, CSV and SQL.</h1>
+  <p class="lede">Three open-source packages that each do one job and stay out of your way. Each is on NuGet and documented on its own site.</p>
 </header>
 
-<main class="wrap projects">
+<main class="wrap">
 
-  <article class="card">
-    <div class="card-body">
-      <div class="kicker">Net.Code.Graph</div>
-      <h2><a href="https://jhgbrt.github.io/graph/">graph</a></h2>
-      <p>A graph library for .NET. Describe a graph in a few lines and ask it questions in one call: shortest paths, spanning trees, flow, components, PageRank. Comes with a command-line tool, a graph theory course and a playground in the browser.</p>
+  <section class="lib" aria-labelledby="graph">
+    <div>
+      <h2 id="graph"><a href="https://jhgbrt.github.io/graph/">graph</a></h2>
+      <p>Describe a graph in a few lines and ask it questions in one call: shortest paths, spanning trees, flow, components, PageRank. It ships with a command-line tool that turns DOT, GraphML or GML files into interactive pages, a graph theory course and a playground in the browser.</p>
+      <code class="install">dotnet add package Net.Code.Graph</code>
+      <div class="actions">
+        <a class="docs" href="https://jhgbrt.github.io/graph/">Read the graph docs</a>
+        <a href="https://github.com/jhgbrt/graph">Source on GitHub</a>
+        <a href="https://www.nuget.org/packages/Net.Code.Graph">NuGet package</a>
+      </div>
     </div>
-<pre><span class="k">var</span> route = roads.ShortestPath(
-    <span class="s">"depot"</span>, <span class="s">"harbour"</span>, r =&gt; r.Km);
-<span class="c">// depot → east → north → harbour (8)</span></pre>
-    <div class="links">
-      <a class="primary" href="https://jhgbrt.github.io/graph/">Docs</a>
-      <a href="https://github.com/jhgbrt/graph">Source</a>
-      <a href="https://www.nuget.org/packages/Net.Code.Graph">NuGet</a>
-    </div>
-  </article>
+    <div class="specimen">
+<pre><span class="k">var</span> roads = <span class="t">Graph</span>.CreateDirected&lt;<span class="k">string</span>, <span class="t">Road</span>&gt;([
+    <span class="k">new</span>(<span class="s">"depot"</span>, <span class="s">"north"</span>, 4), <span class="k">new</span>(<span class="s">"depot"</span>, <span class="s">"east"</span>, 2),
+    <span class="k">new</span>(<span class="s">"east"</span>, <span class="s">"north"</span>, 1), <span class="k">new</span>(<span class="s">"north"</span>, <span class="s">"harbour"</span>, 5),
+]);
 
-  <article class="card">
-    <div class="card-body">
-      <div class="kicker">Net.Code.Csv</div>
-      <h2><a href="https://jhgbrt.github.io/netcsv/">netcsv</a></h2>
-      <p>A fast, forgiving CSV parser and writer. Read into an <code>IDataReader</code> or straight into typed records, and cope with messy input such as quotes inside quoted fields.</p>
+<span class="k">var</span> route = roads.ShortestPath(<span class="s">"depot"</span>, <span class="s">"harbour"</span>, r =&gt; r.Km);
+<span class="c">// depot, east, north, harbour (cost 8)</span></pre>
+      <figure class="data" style="margin:0">
+        <figcaption>route</figcaption>
+        <svg viewBox="0 0 520 190" role="img" aria-label="Road graph with the shortest route from depot through east and north to harbour highlighted">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#4a4675"/></marker>
+            <marker id="ah-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#f2c97d"/></marker>
+          </defs>
+          <!-- depot (60,120) east (200,160) north (260,50) harbour (450,90) -->
+          <path class="edge" d="M78 110 L240 58" marker-end="url(#ah)"/>
+          <text class="w" x="140" y="72">4</text>
+          <path class="edge on" d="M78 126 L180 155" marker-end="url(#ah-on)"/>
+          <text class="w" x="124" y="158">2</text>
+          <path class="edge on" d="M210 142 L250 70" marker-end="url(#ah-on)"/>
+          <text class="w" x="238" y="116">1</text>
+          <path class="edge on" d="M280 54 L430 86" marker-end="url(#ah-on)"/>
+          <text class="w" x="352" y="60">5</text>
+          <circle class="node on" cx="60" cy="120" r="14"/><text class="lbl" x="34" y="156">depot</text>
+          <circle class="node on" cx="200" cy="160" r="14"/><text class="lbl" x="222" y="178">east</text>
+          <circle class="node on" cx="260" cy="50" r="14"/><text class="lbl" x="240" y="22">north</text>
+          <circle class="node on" cx="450" cy="90" r="14"/><text class="lbl" x="420" y="130">harbour</text>
+        </svg>
+      </figure>
     </div>
-<pre><span class="k">foreach</span> (<span class="k">var</span> p <span class="k">in</span> <span class="t">ReadCsv</span>.FromFile&lt;<span class="t">Person</span>&gt;(
-    <span class="s">"people.csv"</span>, hasHeaders: <span class="k">true</span>))
+  </section>
+
+  <section class="lib" aria-labelledby="netcsv">
+    <div>
+      <h2 id="netcsv"><a href="https://jhgbrt.github.io/netcsv/">netcsv</a></h2>
+      <p>A CSV parser and writer that copes with messy files, such as quotes inside quoted fields. Read into an <code>IDataReader</code> or straight into your own records, with formats for dates and booleans set per property.</p>
+      <code class="install">dotnet add package Net.Code.Csv</code>
+      <div class="actions">
+        <a class="docs" href="https://jhgbrt.github.io/netcsv/">Read the netcsv docs</a>
+        <a href="https://github.com/jhgbrt/netcsv">Source on GitHub</a>
+        <a href="https://www.nuget.org/packages/Net.Code.Csv">NuGet package</a>
+      </div>
+    </div>
+    <div class="specimen">
+<pre><span class="k">record</span> <span class="t">Person</span>(<span class="k">string</span> Name,
+    [<span class="t">CsvFormat</span>(<span class="s">"yyyyMMdd"</span>)] <span class="t">DateTime</span> BirthDate,
+    [<span class="t">CsvFormat</span>(<span class="s">"yes|no"</span>)] <span class="k">bool</span> IsActive);
+
+<span class="k">var</span> people = <span class="t">ReadCsv</span>.FromFile&lt;<span class="t">Person</span>&gt;(
+    <span class="s">"people.csv"</span>, hasHeaders: <span class="k">true</span>);
+
+<span class="k">foreach</span> (<span class="k">var</span> p <span class="k">in</span> people)
     <span class="t">Console</span>.WriteLine(p);</pre>
-    <div class="links">
-      <a class="primary" href="https://jhgbrt.github.io/netcsv/">Docs</a>
-      <a href="https://github.com/jhgbrt/netcsv">Source</a>
-      <a href="https://www.nuget.org/packages/Net.Code.Csv">NuGet</a>
+      <figure class="data" style="margin:0">
+        <figcaption>people.csv</figcaption>
+<pre>Name,BirthDate,IsActive
+<span class="s">"Ada ""the Countess"" Lovelace"</span>,18151210,yes
+Grace Hopper,19061209,no</pre>
+      </figure>
     </div>
-  </article>
+  </section>
 
-  <article class="card">
-    <div class="card-body">
-      <div class="kicker">Net.Code.ADONet</div>
-      <h2><a href="https://jhgbrt.github.io/yadal/">yadal</a></h2>
-      <p>Yet another data access layer: a light-weight fluent API over ADO.NET that removes the <code>DBNull.Value</code> mess and the boilerplate. Deliberately not an ORM.</p>
+  <section class="lib" aria-labelledby="yadal">
+    <div>
+      <h2 id="yadal"><a href="https://jhgbrt.github.io/yadal/">yadal</a></h2>
+      <p>Yet another data access layer: a light fluent API over ADO.NET. Write SQL, pass parameters as an object, and get typed results back without <code>DBNull.Value</code> checks or reader boilerplate. Deliberately not an ORM.</p>
+      <code class="install">dotnet add package Net.Code.ADONet</code>
+      <div class="actions">
+        <a class="docs" href="https://jhgbrt.github.io/yadal/">Read the yadal docs</a>
+        <a href="https://github.com/jhgbrt/yadal">Source on GitHub</a>
+        <a href="https://www.nuget.org/packages/Net.Code.ADONet">NuGet package</a>
+      </div>
     </div>
-<pre><span class="k">var</span> adults = <span class="k">await</span> db
+    <div class="specimen">
+<pre><span class="k">await using var</span> db = <span class="k">new</span> <span class="t">Db</span>(
+    connectionString, <span class="t">SqlClientFactory</span>.Instance);
+
+<span class="k">var</span> adults = <span class="k">await</span> db
     .Sql(<span class="s">"SELECT * FROM Person WHERE Age &gt;= @age"</span>)
-    .WithParameters(<span class="k">new</span> { age = <span class="s">18</span> })
-    .AsEnumerableAsync&lt;<span class="t">Person</span>&gt;().ToListAsync();</pre>
-    <div class="links">
-      <a class="primary" href="https://jhgbrt.github.io/yadal/">Docs</a>
-      <a href="https://github.com/jhgbrt/yadal">Source</a>
-      <a href="https://www.nuget.org/packages/Net.Code.ADONet">NuGet</a>
+    .WithParameters(<span class="k">new</span> { age = 18 })
+    .AsEnumerableAsync&lt;<span class="t">Person</span>&gt;()
+    .ToListAsync();</pre>
+      <figure class="data" style="margin:0">
+        <figcaption>Person</figcaption>
+        <table>
+          <thead><tr><th>Id</th><th>Name</th><th>Age</th><th>Email</th></tr></thead>
+          <tbody>
+            <tr class="hit"><td>1</td><td>Ada</td><td>36</td><td>ada@example.org</td></tr>
+            <tr><td>2</td><td>Tim</td><td>12</td><td class="null">NULL</td></tr>
+            <tr class="hit"><td>3</td><td>Grace</td><td>85</td><td class="null">NULL</td></tr>
+          </tbody>
+        </table>
+      </figure>
     </div>
-  </article>
+  </section>
 
 </main>
 
 <footer>
-  <div class="wrap">
-    <span>© Jeroen Haegebaert</span>
-    <span><a href="https://github.com/jhgbrt">All repositories on GitHub</a></span>
-  </div>
+  <div class="wrap">More projects at <a href="https://github.com/jhgbrt">github.com/jhgbrt</a>.</div>
 </footer>
 
 </body>
