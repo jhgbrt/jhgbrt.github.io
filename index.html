@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeroen Haegebaert · open-source .NET libraries</title>
+<meta name="description" content="Small, focused open-source .NET libraries: Net.Code.Csv, Net.Code.Graph and Net.Code.ADONet (YaDal).">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23c2410c'/><text x='16' y='22' font-family='monospace' font-size='16' font-weight='700' text-anchor='middle' fill='white'>jh</text></svg>">
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --ink: #1c1b19;
+    --muted: #6b675f;
+    --line: #e4e0d6;
+    --accent: #c2410c;
+    --code-bg: #1e1d1b;
+    --code-ink: #e9e5dc;
+    --kw: #f0a56b;
+    --ty: #8fc7b8;
+    --str: #d9c27a;
+    --cm: #8a857a;
+    --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141312;
+      --surface: #1c1b19;
+      --ink: #ece8df;
+      --muted: #9b968b;
+      --line: #2e2c28;
+      --accent: #f0864a;
+      --code-bg: #0f0e0d;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.6 var(--sans);
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  header { padding: 88px 0 56px; }
+  .handle { font: 600 14px var(--mono); color: var(--accent); letter-spacing: .02em; }
+  h1 {
+    font-size: clamp(36px, 6vw, 60px);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    margin: 12px 0 20px;
+    font-weight: 750;
+  }
+  .lede { max-width: 620px; color: var(--muted); font-size: 19px; margin: 0; }
+  .lede strong { color: var(--ink); font-weight: 600; }
+
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    padding-bottom: 72px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color .15s, transform .15s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card-body { padding: 24px 24px 18px; flex: 1; }
+  .kicker { font: 500 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .card h2 { margin: 6px 0 10px; font-size: 24px; letter-spacing: -0.01em; }
+  .card h2 a { text-decoration: none; }
+  .card h2 a::after { content: " →"; color: var(--accent); }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+  pre {
+    margin: 0;
+    padding: 18px 24px;
+    background: var(--code-bg);
+    color: var(--code-ink);
+    font: 13px/1.6 var(--mono);
+    overflow-x: auto;
+  }
+  .k { color: var(--kw); } .t { color: var(--ty); } .s { color: var(--str); } .c { color: var(--cm); }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 16px 24px 20px;
+    border-top: 1px solid var(--line);
+  }
+  .links a {
+    font: 500 13px var(--mono);
+    text-decoration: none;
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+  .links a:hover { border-color: var(--accent); color: var(--accent); }
+  .links a.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .links a.primary:hover { filter: brightness(1.08); color: #fff; }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 28px 0 48px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  footer a { text-decoration: none; border-bottom: 1px solid var(--line); }
+  footer a:hover { color: var(--accent); border-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="handle">github.com/jhgbrt</div>
+  <h1>Jeroen Haegebaert</h1>
+  <p class="lede">I write <strong>small, focused .NET libraries</strong> that do one job and stay out of the way. Each is open source, on NuGet, and comes with its own documentation site.</p>
+</header>
+
+<main class="wrap projects">
+
+  <article class="card">
+    <div class="card-body">
+      <div class="kicker">Net.Code.Graph</div>
+      <h2><a href="https://jhgbrt.github.io/graph/">graph</a></h2>
+      <p>A graph library for .NET. Describe a graph in a few lines and ask it questions in one call: shortest paths, spanning trees, flow, components, PageRank. Comes with a command-line tool, a graph theory course and a playground in the browser.</p>
+    </div>
+<pre><span class="k">var</span> route = roads.ShortestPath(
+    <span class="s">"depot"</span>, <span class="s">"harbour"</span>, r =&gt; r.Km);
+<span class="c">// depot → east → north → harbour (8)</span></pre>
+    <div class="links">
+      <a class="primary" href="https://jhgbrt.github.io/graph/">Docs</a>
+      <a href="https://github.com/jhgbrt/graph">Source</a>
+      <a href="https://www.nuget.org/packages/Net.Code.Graph">NuGet</a>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-body">
+      <div class="kicker">Net.Code.Csv</div>
+      <h2><a href="https://jhgbrt.github.io/netcsv/">netcsv</a></h2>
+      <p>A fast, forgiving CSV parser and writer. Read into an <code>IDataReader</code> or straight into typed records, and cope with messy input such as quotes inside quoted fields.</p>
+    </div>
+<pre><span class="k">foreach</span> (<span class="k">var</span> p <span class="k">in</span> <span class="t">ReadCsv</span>.FromFile&lt;<span class="t">Person</span>&gt;(
+    <span class="s">"people.csv"</span>, hasHeaders: <span class="k">true</span>))
+    <span class="t">Console</span>.WriteLine(p);</pre>
+    <div class="links">
+      <a class="primary" href="https://jhgbrt.github.io/netcsv/">Docs</a>
+      <a href="https://github.com/jhgbrt/netcsv">Source</a>
+      <a href="https://www.nuget.org/packages/Net.Code.Csv">NuGet</a>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-body">
+      <div class="kicker">Net.Code.ADONet</div>
+      <h2><a href="https://jhgbrt.github.io/yadal/">yadal</a></h2>
+      <p>Yet another data access layer: a light-weight fluent API over ADO.NET that removes the <code>DBNull.Value</code> mess and the boilerplate. Deliberately not an ORM.</p>
+    </div>
+<pre><span class="k">var</span> adults = <span class="k">await</span> db
+    .Sql(<span class="s">"SELECT * FROM Person WHERE Age &gt;= @age"</span>)
+    .WithParameters(<span class="k">new</span> { age = <span class="s">18</span> })
+    .AsEnumerableAsync&lt;<span class="t">Person</span>&gt;().ToListAsync();</pre>
+    <div class="links">
+      <a class="primary" href="https://jhgbrt.github.io/yadal/">Docs</a>
+      <a href="https://github.com/jhgbrt/yadal">Source</a>
+      <a href="https://www.nuget.org/packages/Net.Code.ADONet">NuGet</a>
+    </div>
+  </article>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© Jeroen Haegebaert</span>
+    <span><a href="https://github.com/jhgbrt">All repositories on GitHub</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
