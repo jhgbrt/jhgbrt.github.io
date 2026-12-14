@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>jhgbrt: open-source .NET libraries</title>
-<meta name="description" content="Three small open-source .NET libraries: Net.Code.Graph for graphs, Net.Code.Csv for CSV files and Net.Code.ADONet (yadal) for database access.">
+<meta name="description" content="Five small open-source .NET libraries: Net.Code.Graph for graphs, Net.Code.Csv for CSV files, Net.Code.ADONet (yadal) for database access, Net.Code.DiffMatchPatch for text diffs and netpdf for PDFs.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%235b3fd9'/><path d='M8 22 15 11 24 20' stroke='white' stroke-width='2.5' fill='none'/><circle cx='8' cy='22' r='3.5' fill='white'/><circle cx='15' cy='11' r='3.5' fill='white'/><circle cx='24' cy='20' r='3.5' fill='white'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -144,6 +144,12 @@
   tr.hit td { color: var(--str); }
   td.null { color: var(--panel-dim); font-style: italic; }
 
+  /* diff */
+  .diff { font: 400 15px/1.7 var(--mono); margin: 0; }
+  .diff del { color: #ff9a9a; background: rgba(255,110,110,.16); text-decoration: line-through; border-radius: 3px; padding: 0 2px; }
+  .diff ins { color: var(--ty); background: rgba(127,214,194,.16); text-decoration: none; border-radius: 3px; padding: 0 2px; }
+  .preview { font: 400 12px var(--mono); color: var(--panel-dim); margin-left: 6px; }
+
   footer { border-top: 1px solid var(--rule); padding: 36px 0 56px; color: var(--muted); }
   footer a { color: var(--ink); text-underline-offset: 4px; }
 
@@ -156,8 +162,8 @@
 <body>
 
 <header class="wrap">
-  <h1>Small .NET libraries for graphs, CSV and SQL.</h1>
-  <p class="lede">Three open-source packages that each do one job and stay out of your way. Each is on NuGet and documented on its own site.</p>
+  <h1>Small .NET libraries for graphs, CSV, SQL, diffs and PDFs.</h1>
+  <p class="lede">Five open-source packages that each do one job and stay out of your way. Each is on NuGet and documented on its own site.</p>
 </header>
 
 <main class="wrap">
@@ -266,6 +272,74 @@ Grace Hopper,19061209,no</pre>
             <tr class="hit"><td>3</td><td>Grace</td><td>85</td><td class="null">NULL</td></tr>
           </tbody>
         </table>
+      </figure>
+    </div>
+  </section>
+
+  <section class="lib" aria-labelledby="dmp">
+    <div>
+      <h2 id="dmp"><a href="https://jhgbrt.github.io/diff-match-patch/">diff-match-patch</a></h2>
+      <p>Find the differences between two texts, turn them into patches, and apply those patches to a text that has changed in the meantime. It started as the C# port of Google&rsquo;s diff-match-patch and keeps its algorithms and text formats, behind a small API with immutable results.</p>
+      <code class="install">dotnet add package Net.Code.DiffMatchPatch</code>
+      <div class="actions">
+        <a class="docs" href="https://jhgbrt.github.io/diff-match-patch/">Read the diff-match-patch docs</a>
+        <a href="https://github.com/jhgbrt/diff-match-patch">Source on GitHub</a>
+        <a href="https://www.nuget.org/packages/Net.Code.DiffMatchPatch">NuGet package</a>
+      </div>
+    </div>
+    <div class="specimen">
+<pre><span class="k">var</span> before = <span class="s">"The quick brown fox jumps over the lazy dog."</span>;
+<span class="k">var</span> after  = <span class="s">"The quick red fox jumped over the lazy dog!"</span>;
+
+<span class="k">var</span> diffs = <span class="t">Diff</span>.Compute(before, after).MakeHumanReadable();
+
+<span class="k">var</span> patch = <span class="t">Patch</span>.Compute(before, after).ToText();
+<span class="k">var</span> (result, applied) = <span class="t">PatchList</span>.Parse(patch).Apply(before);</pre>
+      <figure class="data" style="margin:0">
+        <figcaption>diffs</figcaption>
+        <p class="diff">The quick <del>brown</del><ins>red</ins> fox jump<del>s</del><ins>ed</ins> over the lazy dog<del>.</del><ins>!</ins></p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="lib" aria-labelledby="netpdf">
+    <div>
+      <h2 id="netpdf"><a href="https://jhgbrt.github.io/netpdf/">netpdf</a></h2>
+      <p>Render PDFs from a Markdown template and your data, in-process and with no dependencies: tables, fonts, images, culture-aware formatting, PDF/A output and file attachments. The <code>netpdf</code> command-line tool renders the same templates and also splits and merges PDFs.</p>
+      <code class="install">dotnet add package Net.Code.Pdf.Templating --prerelease</code>
+      <div class="actions">
+        <a class="docs" href="https://jhgbrt.github.io/netpdf/">Read the netpdf docs</a>
+        <a href="https://github.com/jhgbrt/netpdf">Source on GitHub</a>
+        <a href="https://www.nuget.org/packages/Net.Code.Pdf.Templating">NuGet package</a><span class="preview">preview</span>
+      </div>
+    </div>
+    <div class="specimen">
+<pre><span class="k">var</span> template = <span class="t">DocumentTemplate</span>.Load(<span class="s">"invoice.md"</span>);
+
+<span class="k">byte</span>[] pdf = template.Render(<span class="k">new</span> {
+    number = <span class="s">"INV-7"</span>, customer = <span class="s">"Contoso"</span>,
+    due = <span class="k">new</span> <span class="t">DateOnly</span>(2027, 1, 31),
+    lines = <span class="k">new</span>[] { <span class="k">new</span> { item = <span class="s">"Starter kit"</span>, amount = 99.98m } },
+});</pre>
+      <figure class="data" style="margin:0">
+        <figcaption>invoice.md</figcaption>
+<pre><span class="c">---
+documentTitle: "Invoice {{ number }}"
+culture: en-GB
+---</span>
+# Invoice <span class="s">{{ number }}</span>
+
+For <span class="s">{{ customer }}</span>, due <span class="s">{{ due | date:d MMMM yyyy }}</span>.
+
+<span class="k">:::table rowsFrom=lines</span>
+columns:
+  - header: "Item"
+  - header: "Amount"
+    align: right
+cells:
+  - "<span class="s">{{ item }}</span>"
+  - "<span class="s">{{ amount | currency:EUR }}</span>"
+<span class="k">:::</span></pre>
       </figure>
     </div>
   </section>
