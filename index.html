@@ -3,130 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>jhgbrt: open-source .NET libraries</title>
+<title>jhgbrt: small open-source .NET libraries</title>
 <meta name="description" content="Five small open-source .NET libraries: Net.Code.Graph for graphs, Net.Code.Csv for CSV files, Net.Code.ADONet (yadal) for database access, Net.Code.DiffMatchPatch for text diffs and netpdf for PDFs.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%235b3fd9'/><path d='M8 22 15 11 24 20' stroke='white' stroke-width='2.5' fill='none'/><circle cx='8' cy='22' r='3.5' fill='white'/><circle cx='15' cy='11' r='3.5' fill='white'/><circle cx='24' cy='20' r='3.5' fill='white'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
+  /* jhgbrt design system tokens: the same values as the theme of every project site. */
   :root {
-    --bg: #f2f3f7;
-    --ink: #16152b;
-    --muted: #5e5c74;
-    --rule: #dcdbe8;
-    --violet: #5b3fd9;
-    --violet-soft: #e6e1fb;
-    --panel: #1b1932;
-    --panel-ink: #e6e3f5;
-    --panel-dim: #8f8aae;
-    --kw: #b9a6ff;
-    --str: #f2c97d;
-    --ty: #7fd6c2;
+    color-scheme: light;
+    --bg: #f2f3f7; --surface: #ffffff; --surface-2: #f7f7fb; --raised: #ebeaf2;
+    --ink: #16152b; --muted: #5e5c74; --rule: #dcdbe8; --rule-strong: #c9c7db;
+    --accent: #5b3fd9; --accent-strong: #4a2fc4; --accent-soft: #e6e1fb; --on-accent: #ffffff;
+    --warn: #7a4d00; --warn-soft: #fbefd9;
+    --panel: #1b1932; --panel-ink: #e6e3f5; --panel-dim: #8f8aae; --panel-rule: #2f2c52; --panel-raised: #2a2750;
+    --kw: #b9a6ff; --str: #f2c97d; --ty: #7fd6c2;
     --sans: "Schibsted Grotesk", system-ui, sans-serif;
     --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #131226;
-      --ink: #eceaf7;
-      --muted: #a29fbb;
-      --rule: #2b2947;
-      --violet: #9d88ff;
-      --violet-soft: #2a2450;
+      color-scheme: dark;
+      --bg: #131226; --surface: #1b1932; --surface-2: #221f40; --raised: #221f40;
+      --ink: #eceaf7; --muted: #a29fbb; --rule: #2b2947; --rule-strong: #3a3760;
+      --accent: #9d88ff; --accent-strong: #c9bcff; --accent-soft: #2a2450; --on-accent: #131226;
+      --warn: #f2c97d; --warn-soft: #33290f;
       --panel: #1d1b38;
     }
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font: 400 18px/1.55 var(--sans);
-    -webkit-font-smoothing: antialiased;
-  }
+  html { scroll-padding-top: 88px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
   a { color: inherit; }
-  a:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 4px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  code, pre { font-family: var(--mono); font-variant-ligatures: none; }
   .wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
 
-  /* Hero */
-  header.wrap { padding-top: 112px; padding-bottom: 88px; }
-  h1 {
-    font-weight: 800;
-    font-size: clamp(44px, 8vw, 104px);
-    line-height: .95;
-    letter-spacing: -0.045em;
-    margin: 0 0 28px;
-    max-width: 14ch;
-    text-wrap: balance;
-  }
-  .lede { max-width: 34em; font-size: 20px; color: var(--muted); margin: 0; }
+  /* Shared header */
+  .site-header { position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--rule); }
+  .site-header .wrap { display: flex; align-items: center; gap: 12px 28px; min-height: 68px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; text-decoration: none; }
+  .mark { width: 28px; height: 28px; flex: none; }
+  .site-nav { display: flex; gap: 4px; margin-left: auto; font-size: 15px; font-weight: 500; }
+  .site-nav a { text-decoration: none; padding: 9px 12px; border-radius: 8px; }
+  .site-nav a:hover { background: var(--raised); }
+  .icon-link { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--rule); border-radius: 8px; }
+  .icon-link:hover { border-color: var(--accent); color: var(--accent); }
+  .icon-link svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Intro and index */
+  .intro { padding: 56px 0 28px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 40px; align-items: end; }
+  .intro h1 { margin: 0; font-weight: 800; font-size: clamp(28px, 3.2vw, 36px); line-height: 1.1; letter-spacing: -0.035em; text-wrap: balance; }
+  .intro p { margin: 0; color: var(--muted); max-width: 36em; }
+  .label { font: 600 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .index { list-style: none; margin: 0 0 24px; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+  .card { height: 100%; display: flex; flex-direction: column; gap: 14px; padding: 20px; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; text-decoration: none; transition: border-color .15s; }
+  .card:hover { border-color: var(--accent); }
+  .glyph { width: 36px; height: 36px; flex: none; }
+  .card-body { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .card-name { font-weight: 800; font-size: 18px; letter-spacing: -0.03em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-text { font-size: 15px; line-height: 1.5; color: var(--muted); flex: 1; }
+  .card code { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+  .tag { font: 600 12px var(--mono); padding: 3px 8px; border-radius: 6px; background: var(--warn-soft); color: var(--warn); letter-spacing: 0; }
 
   /* Library rows */
-  .lib {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: 56px;
-    padding: 72px 0;
-    border-top: 1px solid var(--rule);
-    align-items: start;
-  }
-  .lib h2 {
-    font-weight: 800;
-    font-size: clamp(48px, 6vw, 76px);
-    line-height: 1;
-    letter-spacing: -0.04em;
-    margin: 0 0 20px;
-  }
+  .lib { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; padding: 64px 0; border-top: 1px solid var(--rule); align-items: start; }
+  .lib h2 { display: flex; align-items: center; gap: 14px; font-weight: 800; font-size: clamp(32px, 3.6vw, 44px); line-height: 1; letter-spacing: -0.04em; margin: 0 0 18px; }
+  .lib h2 .glyph { width: 44px; height: 44px; }
   .lib h2 a { text-decoration: none; }
-  .lib h2 a:hover { color: var(--violet); }
-  .lib p { margin: 0 0 24px; max-width: 30em; }
-  .install {
-    display: inline-block;
-    font: 400 14px var(--mono);
-    background: var(--violet-soft);
-    padding: 8px 12px;
-    border-radius: 6px;
-    margin-bottom: 28px;
-    user-select: all;
-    font-variant-ligatures: none;
-  }
+  .lib h2 a:hover { color: var(--accent); }
+  .lib p { margin: 0 0 24px; max-width: 32em; }
+  .lib p code { font-size: .88em; background: var(--accent-soft); color: var(--accent-strong); padding: 1px 6px; border-radius: 6px; }
+  .install { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; background: var(--accent-soft); padding: 4px 4px 4px 12px; border-radius: 6px; margin-bottom: 24px; }
+  .install code { font-size: 14px; overflow-x: auto; white-space: nowrap; user-select: all; }
+  .copy { flex: none; min-height: 32px; font: 400 13px var(--mono); color: var(--accent-strong); background: var(--surface); border: 0; border-radius: 6px; padding: 0 10px; cursor: pointer; }
+  .copy:hover { color: var(--ink); }
   .actions { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
-  .actions a { font-weight: 500; text-decoration-color: var(--rule); text-underline-offset: 4px; }
-  .actions a:hover { text-decoration-color: var(--violet); color: var(--violet); }
-  .actions a.docs {
-    background: var(--violet);
-    color: #fff;
-    text-decoration: none;
-    padding: 11px 20px;
-    border-radius: 8px;
-    font-weight: 700;
-  }
-  .actions a.docs:hover { filter: brightness(1.1); color: #fff; }
+  .actions a { font-weight: 500; text-decoration-color: var(--rule-strong); text-underline-offset: 4px; }
+  .actions a:hover { text-decoration-color: var(--accent); color: var(--accent); }
+  .actions a.docs { background: var(--accent); color: var(--on-accent); text-decoration: none; padding: 11px 20px; border-radius: 8px; font-weight: 700; }
+  .actions a.docs:hover { background: var(--accent-strong); color: var(--on-accent); }
 
   /* Specimen: the code, then the data it works on */
-  .specimen {
-    background: var(--panel);
-    color: var(--panel-ink);
-    border-radius: 14px;
-    overflow: hidden;
-  }
-  .specimen pre {
-    margin: 0;
-    padding: 24px 26px;
-    font: 400 13.5px/1.65 var(--mono);
-    font-variant-ligatures: none;
-    overflow-x: auto;
-  }
+  .specimen { background: var(--panel); color: var(--panel-ink); border-radius: 14px; overflow: hidden; }
+  .specimen pre { margin: 0; padding: 24px 26px; font: 400 13.5px/1.65 var(--mono); overflow-x: auto; }
   .k { color: var(--kw); } .s { color: var(--str); } .t { color: var(--ty); } .c { color: var(--panel-dim); }
-  .data {
-    border-top: 1px solid #2f2c52;
-    padding: 20px 26px 24px;
-  }
+  .data { border-top: 1px solid var(--panel-rule); padding: 20px 26px 24px; }
   .data figcaption { font: 400 12.5px var(--mono); color: var(--panel-dim); margin-bottom: 12px; }
   .data pre { padding: 0; }
-
-  /* graph drawing */
   .data svg { display: block; width: 100%; height: auto; max-height: 220px; }
   .edge { stroke: #4a4675; stroke-width: 2; fill: none; }
   .edge.on { stroke: var(--str); stroke-width: 3.5; stroke-dasharray: 400; stroke-dashoffset: 400; animation: draw 1.6s .4s ease-out forwards; }
@@ -135,44 +100,80 @@
   .lbl { fill: var(--panel-ink); font: 600 13px var(--mono); }
   .w { fill: var(--panel-dim); font: 400 12px var(--mono); }
   @keyframes draw { to { stroke-dashoffset: 0; } }
-  @media (prefers-reduced-motion: reduce) { .edge.on { animation: none; stroke-dashoffset: 0; } }
-
-  /* table */
+  @media (prefers-reduced-motion: reduce) { .edge.on { animation: none; stroke-dashoffset: 0; } .card, .copy { transition: none; } }
   table { border-collapse: collapse; font: 400 13px var(--mono); width: 100%; }
   th { text-align: left; font-weight: 600; color: var(--panel-dim); padding: 0 16px 8px 0; }
-  td { padding: 6px 16px 6px 0; border-top: 1px solid #2f2c52; }
+  td { padding: 6px 16px 6px 0; border-top: 1px solid var(--panel-rule); }
   tr.hit td { color: var(--str); }
   td.null { color: var(--panel-dim); font-style: italic; }
-
-  /* diff */
   .diff { font: 400 15px/1.7 var(--mono); margin: 0; }
   .diff del { color: #ff9a9a; background: rgba(255,110,110,.16); text-decoration: line-through; border-radius: 3px; padding: 0 2px; }
   .diff ins { color: var(--ty); background: rgba(127,214,194,.16); text-decoration: none; border-radius: 3px; padding: 0 2px; }
-  .preview { font: 400 12px var(--mono); color: var(--panel-dim); margin-left: 6px; }
 
-  footer { border-top: 1px solid var(--rule); padding: 36px 0 56px; color: var(--muted); }
-  footer a { color: var(--ink); text-underline-offset: 4px; }
+  /* Learn */
+  .learn { border-top: 1px solid var(--rule); padding: 64px 0 80px; }
+  .learn h2 { font-weight: 800; font-size: clamp(32px, 3.6vw, 44px); line-height: 1; letter-spacing: -0.04em; margin: 0 0 12px; }
+  .learn > p { margin: 0 0 28px; color: var(--muted); max-width: 36em; }
+  .learn ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .learn .card { padding: 24px; gap: 8px; }
+  .learn .card-name { font-size: 24px; }
+  .learn .card-text { font-size: 16px; }
+  .learn .more { font-weight: 700; color: var(--accent-strong); font-size: 15px; }
 
+  /* Shared footer */
+  footer { border-top: 1px solid var(--rule); background: var(--surface); padding: 28px 0 40px; font-size: 15px; color: var(--muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; font-weight: 500; }
+  footer nav a { color: var(--ink); text-underline-offset: 4px; }
+  footer .push { margin-left: auto; }
+  footer .push a { color: var(--muted); text-underline-offset: 4px; }
+
+  @media (max-width: 1040px) { .index { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 860px) {
-    header.wrap { padding-top: 64px; padding-bottom: 48px; }
-    .lib { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 56px 0; }
+    .intro { grid-template-columns: minmax(0, 1fr); padding-top: 40px; }
+    .index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lib { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 48px 0; }
+    .learn ul { grid-template-columns: minmax(0, 1fr); }
+    .site-nav a.hide-sm { display: none; }
   }
+  @media (max-width: 520px) { .index { grid-template-columns: minmax(0, 1fr); } .brand span { display: none; } }
 </style>
 </head>
 <body>
 
-<header class="wrap">
-  <h1>Small .NET libraries for graphs, CSV, SQL, diffs and PDFs.</h1>
-  <p class="lede">Five open-source packages that each do one job and stay out of your way. Each is on NuGet and documented on its own site.</p>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="jhgbrt home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#5b3fd9"/><path d="M8 22 15 11 24 20" stroke="#fff" stroke-width="2.5" fill="none"/><circle cx="8" cy="22" r="3.5" fill="#fff"/><circle cx="15" cy="11" r="3.5" fill="#fff"/><circle cx="24" cy="20" r="3.5" fill="#fff"/></svg><span>jhgbrt</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="#libraries">Libraries</a>
+      <a href="#learn">Explainers</a>
+    </nav>
+    <a class="icon-link" href="https://github.com/jhgbrt" aria-label="jhgbrt on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a>
+  </div>
 </header>
 
 <main class="wrap">
 
+  <div class="intro">
+    <h1>Small .NET libraries that each do one job.</h1>
+    <p>On NuGet, open source, each with its own documentation site.</p>
+  </div>
+
+  <nav aria-label="Libraries" id="libraries">
+    <ul class="index">
+      <li><a class="card" href="#graph"><svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#5b3fd9"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="16" cy="16" r="3.2" fill="#fff"/></svg><span class="card-body"><span class="card-name">graph</span><span class="card-text">Shortest paths, spanning trees, flow and PageRank, plus a command-line tool and a playground.</span><code>Net.Code.Graph</code></span></a></li>
+      <li><a class="card" href="#netcsv"><svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#5b3fd9"/><rect x="8" y="9" width="16" height="14" rx="2" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M8 14h16M8 18.5h16M14 9v14" stroke="#fff" stroke-width="1.8"/></svg><span class="card-body"><span class="card-name">netcsv</span><span class="card-text">Read and write CSV, messy quoting included, into an IDataReader or your own records.</span><code>Net.Code.Csv</code></span></a></li>
+      <li><a class="card" href="#yadal"><svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#5b3fd9"/><ellipse cx="16" cy="10" rx="7" ry="3" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M9 10v12c0 1.7 3.1 3 7 3s7-1.3 7-3V10M9 16c0 1.7 3.1 3 7 3s7-1.3 7-3" fill="none" stroke="#fff" stroke-width="2.2"/></svg><span class="card-body"><span class="card-name">yadal</span><span class="card-text">A light fluent API over ADO.NET: SQL in, typed results out. Not an ORM.</span><code>Net.Code.ADONet</code></span></a></li>
+      <li><a class="card" href="#dmp"><svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#5b3fd9"/><path d="M16 7v10M11 12h10M11 23h10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><span class="card-body"><span class="card-name">diff-match-patch</span><span class="card-text">Diff two texts, turn the result into patches and apply them to changed text.</span><code>Net.Code.DiffMatchPatch</code></span></a></li>
+      <li><a class="card" href="#netpdf"><svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#5b3fd9"/><path d="M11 7h7l5 5v13H11z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 7v5h5M14 17h6M14 21h6" fill="none" stroke="#fff" stroke-width="1.8"/></svg><span class="card-body"><span class="card-name">netpdf<span class="tag">preview</span></span><span class="card-text">PDFs from a Markdown template and your data, with no dependencies.</span><code>Net.Code.Pdf.Templating</code></span></a></li>
+    </ul>
+  </nav>
+
   <section class="lib" aria-labelledby="graph">
     <div>
-      <h2 id="graph"><a href="https://jhgbrt.github.io/graph/">graph</a></h2>
+      <h2 id="graph"><svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#5b3fd9"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="16" cy="16" r="3.2" fill="#fff"/></svg><a href="https://jhgbrt.github.io/graph/">graph</a></h2>
       <p>Describe a graph in a few lines and ask it questions in one call: shortest paths, spanning trees, flow, components, PageRank. It ships with a command-line tool that turns DOT, GraphML or GML files into interactive pages, a graph theory course and a playground in the browser.</p>
-      <code class="install">dotnet add package Net.Code.Graph</code>
+      <div class="install"><code>dotnet add package Net.Code.Graph</code><button type="button" class="copy" aria-label="Copy install command">Copy</button></div>
       <div class="actions">
         <a class="docs" href="https://jhgbrt.github.io/graph/">Read the graph docs</a>
         <a href="https://github.com/jhgbrt/graph">Source on GitHub</a>
@@ -211,12 +212,11 @@
       </figure>
     </div>
   </section>
-
   <section class="lib" aria-labelledby="netcsv">
     <div>
-      <h2 id="netcsv"><a href="https://jhgbrt.github.io/netcsv/">netcsv</a></h2>
+      <h2 id="netcsv"><svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#5b3fd9"/><rect x="8" y="9" width="16" height="14" rx="2" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M8 14h16M8 18.5h16M14 9v14" stroke="#fff" stroke-width="1.8"/></svg><a href="https://jhgbrt.github.io/netcsv/">netcsv</a></h2>
       <p>A CSV parser and writer that copes with messy files, such as quotes inside quoted fields. Read into an <code>IDataReader</code> or straight into your own records, with formats for dates and booleans set per property.</p>
-      <code class="install">dotnet add package Net.Code.Csv</code>
+      <div class="install"><code>dotnet add package Net.Code.Csv</code><button type="button" class="copy" aria-label="Copy install command">Copy</button></div>
       <div class="actions">
         <a class="docs" href="https://jhgbrt.github.io/netcsv/">Read the netcsv docs</a>
         <a href="https://github.com/jhgbrt/netcsv">Source on GitHub</a>
@@ -241,12 +241,11 @@ Grace Hopper,19061209,no</pre>
       </figure>
     </div>
   </section>
-
   <section class="lib" aria-labelledby="yadal">
     <div>
-      <h2 id="yadal"><a href="https://jhgbrt.github.io/yadal/">yadal</a></h2>
+      <h2 id="yadal"><svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#5b3fd9"/><ellipse cx="16" cy="10" rx="7" ry="3" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M9 10v12c0 1.7 3.1 3 7 3s7-1.3 7-3V10M9 16c0 1.7 3.1 3 7 3s7-1.3 7-3" fill="none" stroke="#fff" stroke-width="2.2"/></svg><a href="https://jhgbrt.github.io/yadal/">yadal</a></h2>
       <p>Yet another data access layer: a light fluent API over ADO.NET. Write SQL, pass parameters as an object, and get typed results back without <code>DBNull.Value</code> checks or reader boilerplate. Deliberately not an ORM.</p>
-      <code class="install">dotnet add package Net.Code.ADONet</code>
+      <div class="install"><code>dotnet add package Net.Code.ADONet</code><button type="button" class="copy" aria-label="Copy install command">Copy</button></div>
       <div class="actions">
         <a class="docs" href="https://jhgbrt.github.io/yadal/">Read the yadal docs</a>
         <a href="https://github.com/jhgbrt/yadal">Source on GitHub</a>
@@ -275,12 +274,11 @@ Grace Hopper,19061209,no</pre>
       </figure>
     </div>
   </section>
-
   <section class="lib" aria-labelledby="dmp">
     <div>
-      <h2 id="dmp"><a href="https://jhgbrt.github.io/diff-match-patch/">diff-match-patch</a></h2>
+      <h2 id="dmp"><svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#5b3fd9"/><path d="M16 7v10M11 12h10M11 23h10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><a href="https://jhgbrt.github.io/diff-match-patch/">diff-match-patch</a></h2>
       <p>Find the differences between two texts, turn them into patches, and apply those patches to a text that has changed in the meantime. It started as the C# port of Google&rsquo;s diff-match-patch and keeps its algorithms and text formats, behind a small API with immutable results.</p>
-      <code class="install">dotnet add package Net.Code.DiffMatchPatch</code>
+      <div class="install"><code>dotnet add package Net.Code.DiffMatchPatch</code><button type="button" class="copy" aria-label="Copy install command">Copy</button></div>
       <div class="actions">
         <a class="docs" href="https://jhgbrt.github.io/diff-match-patch/">Read the diff-match-patch docs</a>
         <a href="https://github.com/jhgbrt/diff-match-patch">Source on GitHub</a>
@@ -301,16 +299,15 @@ Grace Hopper,19061209,no</pre>
       </figure>
     </div>
   </section>
-
   <section class="lib" aria-labelledby="netpdf">
     <div>
-      <h2 id="netpdf"><a href="https://jhgbrt.github.io/netpdf/">netpdf</a></h2>
+      <h2 id="netpdf"><svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#5b3fd9"/><path d="M11 7h7l5 5v13H11z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 7v5h5M14 17h6M14 21h6" fill="none" stroke="#fff" stroke-width="1.8"/></svg><a href="https://jhgbrt.github.io/netpdf/">netpdf</a></h2>
       <p>Render PDFs from a Markdown template and your data, in-process and with no dependencies: tables, fonts, images, culture-aware formatting, PDF/A output and file attachments. The <code>netpdf</code> command-line tool renders the same templates and also splits and merges PDFs.</p>
-      <code class="install">dotnet add package Net.Code.Pdf.Templating --prerelease</code>
+      <div class="install"><code>dotnet add package Net.Code.Pdf.Templating --prerelease</code><button type="button" class="copy" aria-label="Copy install command">Copy</button></div>
       <div class="actions">
         <a class="docs" href="https://jhgbrt.github.io/netpdf/">Read the netpdf docs</a>
         <a href="https://github.com/jhgbrt/netpdf">Source on GitHub</a>
-        <a href="https://www.nuget.org/packages/Net.Code.Pdf.Templating">NuGet package</a><span class="preview">preview</span>
+        <a href="https://www.nuget.org/packages/Net.Code.Pdf.Templating">NuGet package</a><span class="tag">preview</span>
       </div>
     </div>
     <div class="specimen">
@@ -344,11 +341,35 @@ cells:
     </div>
   </section>
 
+  <section class="learn" id="learn" aria-labelledby="learn-title">
+    <h2 id="learn-title">Explainers</h2>
+    <p>Two interactive sites about what happens below the code: in the cache and in the memory model.</p>
+    <ul>
+      <li><a class="card" href="https://jhgbrt.github.io/MESISimulator/"><span class="card-name">MESI, step by step</span><span class="card-text">An interactive tutorial and simulator for the MESI cache-coherence protocol. Write a small program for up to four CPUs and step through every bus transaction.</span><span class="more">Open the simulator</span></a></li>
+      <li><a class="card" href="https://jhgbrt.github.io/ConcurrencyLabs/"><span class="card-name">ConcurrencyLabs</span><span class="card-text">Five unit tests about concurrency and memory behaviour in .NET. Every test fails on purpose: find out why, then make it pass.</span><span class="more">Start the labs</span></a></li>
+    </ul>
+  </section>
+
 </main>
 
 <footer>
-  <div class="wrap">More projects at <a href="https://github.com/jhgbrt">github.com/jhgbrt</a>.</div>
+  <div class="wrap">
+    <strong style="color: var(--ink); font-weight: 800">jhgbrt</strong>
+    <nav aria-label="All libraries"><a href="https://jhgbrt.github.io/graph/">graph</a><a href="https://jhgbrt.github.io/netcsv/">netcsv</a><a href="https://jhgbrt.github.io/yadal/">yadal</a><a href="https://jhgbrt.github.io/diff-match-patch/">diff-match-patch</a><a href="https://jhgbrt.github.io/netpdf/">netpdf</a></nav>
+    <span class="push"><a href="https://github.com/jhgbrt">github.com/jhgbrt</a></span>
+  </div>
 </footer>
+
+<script>
+  for (const button of document.querySelectorAll(".copy")) {
+    button.addEventListener("click", async () => {
+      const text = button.previousElementSibling.textContent;
+      try { await navigator.clipboard.writeText(text); button.textContent = "Copied"; }
+      catch { button.textContent = "Select it"; }
+      setTimeout(() => { button.textContent = "Copy"; }, 1600);
+    });
+  }
+</script>
 
 </body>
 </html>
